@@ -56,7 +56,7 @@ jobs:
   findings:
     permissions:
       contents: read
-    uses: moritzbrantner/reusable-workflows/.github/workflows/coding-tooling-validation.yml@b7844dc41a9f5bcb1697779e36046b4015a682a1 # main
+    uses: moritzbrantner/reusable-workflows/.github/workflows/coding-tooling-validation.yml@d77384e3c951567e1c61f3e2ccc5028123b9e2b1 # main
     with:
       operation: findings
       report_path: .artifacts/coding-tooling/findings.json
