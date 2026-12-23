@@ -185,14 +185,23 @@ track = "latest-stable"
     expect(read(root, "AGENTS.md")).toBe(agents);
   });
 
-  test("reports partial convention installation as a conflict", () => {
+  test("accepts a committed convention selection", () => {
     const root = fixture();
     write(root, "conventions.json", '{"schemaVersion":1}\n');
+
+    expect(auditBoringFoundationV1(root).components.conventions.status).toBe("valid");
+  });
+
+  test("reports a committed copy of the conventions as a conflict", () => {
+    const root = fixture();
+    write(root, "conventions.json", '{"schemaVersion":1}\n');
+    write(root, "conventions.lock.json", "{}\n");
 
     const audit = auditBoringFoundationV1(root);
 
     expect(audit.safeToApply).toBe(false);
     expect(audit.components.conventions.status).toBe("conflict");
-    expect(audit.components.conventions.reason).toBe("conventions-installation-partial");
+    expect(audit.components.conventions.reason).toBe("conventions-copy-committed");
+    expect(audit.components.conventions.copies).toEqual(["conventions.lock.json"]);
   });
 });
