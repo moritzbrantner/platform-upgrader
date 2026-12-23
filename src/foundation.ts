@@ -184,23 +184,21 @@ function auditAgentGuidance(repoRoot: string): FoundationComponent {
 
 function auditConventions(repoRoot: string): FoundationComponent {
   const manifest = existsSync(path.join(repoRoot, "conventions.json"));
-  const lock = existsSync(path.join(repoRoot, "conventions.lock.json"));
-  const snapshots = existsSync(path.join(repoRoot, ".conventions"));
+  const copies = ["conventions.lock.json", ".conventions"].filter((name) =>
+    existsSync(path.join(repoRoot, name)),
+  );
 
-  if (!manifest && !lock && !snapshots) {
-    return result("delegated", "conventions-not-installed", {
+  // Rules are read from the shared source, so a repository commits only its selection.
+  if (copies.length > 0) {
+    return result("conflict", "conventions-copy-committed", { copies });
+  }
+  if (!manifest) {
+    return result("delegated", "conventions-not-selected", {
       command: "coding-tooling conventions init <repository-modules>",
     });
   }
-  if (!(manifest && lock && snapshots)) {
-    return result("conflict", "conventions-installation-partial", {
-      manifest,
-      lock,
-      snapshots,
-    });
-  }
 
-  return result("valid", "conventions-installation-present", {
+  return result("valid", "conventions-selection-present", {
     verificationCommand: "coding-tooling conventions check --json",
   });
 }
@@ -316,7 +314,7 @@ function applyAgentGuidance(repoRoot: string, state: FoundationComponent, change
   }
   writeText(
     path.join(repoRoot, "AGENTS.md"),
-    `# Repository agent guidance\n\nKeep repository-specific commands, architecture boundaries, and deliberate exceptions here.\n\n- Prefer repository-owned deterministic validation commands over inferred commands.\n- Read committed installed conventions when present; repository-local guidance has precedence.\n- Treat heuristic analyzer findings as advisory unless this repository explicitly promotes a detector to a blocking gate.\n`,
+    `# Repository agent guidance\n\nKeep repository-specific commands, architecture boundaries, and deliberate exceptions here.\n\n- Prefer repository-owned deterministic validation commands over inferred commands.\n- \`conventions.json\` selects the shared rules when present; \`coding-tooling conventions resolve\` lists them. Repository-local guidance has precedence.\n- Treat heuristic analyzer findings as advisory unless this repository explicitly promotes a detector to a blocking gate.\n`,
   );
   changed.push("AGENTS.md");
 }
